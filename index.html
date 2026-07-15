@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>クイズ！特別支援教育基礎用語‼</title>
+    <style>
+        body { 
+            font-family: sans-serif; 
+            margin: 0; 
+            padding: 15px; 
+            background-color: #f4f4f9; 
+            line-height: 1.6;
+        }
+        /* コンテナをスマホ全画面に合わせる */
+        #container { max-width: 600px; margin: 0 auto; }
+        .hidden { display: none; }
+        
+        h1 { font-size: 1.5rem; text-align: center; }
+        h2 { font-size: 1.25rem; }
+
+        /* ボタン共通スタイル */
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 16px; /* スマホで拡大されない最小サイズ */
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            margin: 10px 0;
+            box-sizing: border-box; /* パディングを含めた幅計算 */
+        }
+
+        #start-btn {
+            background-color: #28a745;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .option-btn { 
+            background: white; 
+            border: 1px solid #ccc; 
+            text-align: left;
+        }
+        .option-btn:active { background: #e0e0e0; }
+
+        #feedback-screen, #result-screen { 
+            padding: 20px; 
+            border: 1px solid #aaa; 
+            background: #fff; 
+            border-radius: 8px; 
+        }
+
+        .q-display { font-weight: bold; color: #333; margin-bottom: 15px; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+        #next-btn, #reset-btn { background-color: #007bff; color: white; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div id="container">
+    <div id="start-screen">
+        <h1>クイズ！特別支援教育基礎用語‼</h1>
+        <button id="start-btn">スタート</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <h2 id="question-text"></h2>
+        <div id="options-container"></div>
+    </div>
+
+    <div id="feedback-screen" class="hidden">
+        <div class="q-display" id="fb-question-text"></div>
+        <h3 id="judge-text"></h3>
+        <p><strong>解説:</strong> <span id="explanation-text"></span></p>
+        <button id="next-btn">次の問題に進む</button>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2>結果発表</h2>
+        <p id="score-text"></p>
+        <p id="message-text"></p>
+        <button id="reset-btn">タイトル画面に戻る</button>
+    </div>
+</div>
+
+<script>
+    // 37問のデータ（省略せず反映してください）
+    const fullData = [
+        {"quiz": "障碍のある幼児児童生徒の自立や社会参加に向けた主体的な取組を支援するという視点に立ち、各々の教育的ニーズを把握し、その持てる力を高め、生活や学習上の困難を改善又は克服するための指導や支援を特になんというか。", "answer": "特別支援教育", "incorrect option1": "特殊教育", "incorrect option2": "養護教育", "incorrect option3": "学校教育", "explanation": "特別支援教育では、従来の特殊教育と異なり、通常の学級に在籍している生徒に対しても一人一人の教育的ニーズに応じた適切な指導や支援が求められています。"},
+        {"quiz": "障碍のある児童生徒一人一人のニーズを的確に把握し一貫して的確な教育支援を行うための計画をなんというか。", "answer": "個別の教育支援計画", "incorrect option1": "教育大綱", "incorrect option2": "ラポール", "incorrect option3": "特別支援教育計画", "explanation": "児童生徒のこれまでの障碍の実態や支援体制、本人や保護者の願い等をもとに計画します。"},
+        {"quiz": "幼児児童生徒が安心して学校生活を送り、学習するために築くことが望ましい、幼児児童生徒らと教員との信頼関係をなんというか。", "answer": "ラポール", "incorrect option1": "ラブコール", "incorrect option2": "トラスト", "incorrect option3": "リストラ", "explanation": "ラポールが築かれると、効果的なコミュニケーションを取りやすくなります。"},
+        {"quiz": "明らかな知的発達の遅れと適応行動の障碍から診断される障碍をなんというか。", "answer": "知的障害", "incorrect option1": "ADHD", "incorrect option2": "学習障害", "incorrect option3": "ASD", "explanation": "IQ70～75以下が知的障害の基準値とされています。知的障害の子どもの支援には、彼らが力を発揮しやすい環境の整備が大切です。"},
+        {"quiz": "社会的コミュニケーションの障碍と限定的で反復的な行動や興味、活動を特徴とする障碍をなんというか。", "answer": "自閉スペクトラム症", "incorrect option1": "注意欠陥多動症", "incorrect option2": "学習障害", "incorrect option3": "脅迫障害", "explanation": "社会的コミュニケーションの困難に対する支援には、具体的なルールを示すことが効果的です。"},
+        {"quiz": "不注意や多動性、衝動性によって特徴付けられる障碍をなんというか。", "answer": "ADHD", "incorrect option1": "LD", "incorrect option2": "ASD", "incorrect option3": "SLD", "explanation": "視覚情報を中心に学習環境を整備する支援が効果的です。"},
+        {"quiz": "明らかな知能の遅れは無いが、中枢神経系の機能障害により特定の分野に著しい困難を示す障害をなんというか。", "answer": "限局性学習症", "incorrect option1": "自閉症", "incorrect option2": "注意欠陥多動症", "incorrect option3": "二次障害", "explanation": "ICTの活用などを介して、生徒が学びに取り組みやすい環境を整えることが効果的です。"},
+        {"quiz": "特定の刺激や状況に対し、同じ動作や言葉を何度も繰り返す、ASDなどでよく見られる行動をなんというか。", "answer": "常同行動", "incorrect option1": "常動", "incorrect option2": "チック", "incorrect option3": "刺激反射", "explanation": "学校現場では、当該児童や生徒の常同行動について観察や記録を重ね、どのような場面で発現しているのかを把握し、指導や支援に役立てることが望ましい。"},
+        {"quiz": "特定の刺激に対し、痛みや嫌悪感など過剰な反応を示してしまう状態のことをなんというか。", "answer": "感覚過敏", "incorrect option1": "過剰感覚", "incorrect option2": "感覚過剰", "incorrect option3": "ASD", "explanation": "ASD傾向に伴う「こだわり」が関係している場合もあります。"},
+        {"quiz": "特定の刺激に対し、痛み等の反応が著しく乏しい状態のことをなんというか。", "answer": "感覚鈍麻", "incorrect option1": "感覚麻痺", "incorrect option2": "感覚過敏", "incorrect option3": "反応鈍麻", "explanation": "熱さを感じないまま火傷を負ったり、痛みを感じないまま大けがをしたりする可能性に留意する必要があります。"},
+        {"quiz": "生まれつき感受性が強い等、周囲からの刺激に非常に敏感に反応する気質によって集団生活に困難さを示す気質をなんというか。", "answer": "HSC", "incorrect option1": "ADHD", "incorrect option2": "LD", "incorrect option3": "HMD", "explanation": "Highly Sensitive Child の略。ASD傾向の生徒への合理的配慮が支援の参考になる場合があります。"},
+        {"quiz": "本人にとって強烈な恐怖感が短時間続いた際に、脈拍の上昇や吐き気等の身体症状として現れる発作をなんというか。", "answer": "パニック", "incorrect option1": "二次障害", "incorrect option2": "自傷", "incorrect option3": "認識過敏", "explanation": "パニックの回避行動を一緒に身に付けるように努めることが重要です。"},
+        {"quiz": "発達障害のある子ども等が適切な支援を受けられなかったために適応困難な状態となっていることを特に何というか。", "answer": "二次障害", "incorrect option1": "パニック", "incorrect option2": "他傷", "incorrect option3": "重複障害", "explanation": "二次障害の代表例としてASDやLD、ADHD傾向のある子どもがそれぞれの困難から学習面や行動面に対し強く叱責されたりからかわれたりすることで不安症状や引きこもりが挙げられます。"},
+        {"quiz": "特異な才能を表す子どものこと。", "answer": "ギフテッド", "incorrect option1": "異能", "incorrect option2": "アスペルガー症候群", "incorrect option3": "２E", "explanation": "ギフテッドと発達障害を併発している場合に、ネガティブな面ばかりが目立ってしまうが、本人の強みに着目することが支援においては重要である。"},
+        {"quiz": "何らかの原因により養育者とのアタッチメント形成が上手くいかずに問題を抱えている状態をなんというか。", "answer": "愛着障害", "incorrect option1": "ギフテッド", "incorrect option2": "分離障害", "incorrect option3": "反応障害", "explanation": 症状の背景要因の解決が重要であるため、学校や家庭だけでなく、行政等とも連携して支援にあたることが望ましい。"},
+        {"quiz": "障碍に応じた特別の指導を通常の教育課程に加え、又はその一部に替えて行う指導をなんというか。", "answer": "通級指導", "incorrect option1": "特別支援教育", "incorrect option2": "特殊教育", "incorrect option3": "特別支援学級", "explanation": "通級による指導では、「自立活動」の目標や内容を参考として実施します"},
+        {"quiz": "各教科を合わせた指導として、特別支援学校学習指導要領に示されている学習形態の一つで、具体的な生活経験の中で総合的に学ぶことができる学習形態をなんというか。", "answer": "生活単元学習", "incorrect option1": "作業学習", "incorrect option2": "生活科", "incorrect option3": "産業現場における実習", "explanation": "具体的な生活経験に紐付けながら、知識の定着や汎用性のある力の育成、主体性の尊重を図ることが重要です。"},
+        {"quiz": "各教科を合わせた指導として、特別支援学校学習指導要領に示されている、将来の自立と社会参加のために社会の一員として役割を果たす基盤の形成を目指す学習形態をなんというか。", "answer": "作業学習", "incorrect option1": "生活単元学習", "incorrect option2": "生活科", "incorrect option3": "産業現場における実習", "explanation": "主体性、責任感、協調性を育て、自己理解を深めて社会参加に繋げることが目標となる。"},
+        {"quiz": "特別支援教育を進めるにあたって中核となる、特設の時間は勿論、すべての教育活動を通じて行われる学習形態をなんというか。", "answer": "自立活動", "incorrect option1": "合科指導", "incorrect option2": "自律指導", "incorrect option3": "生活単元学習", "explanation": "自律活動の内容は大きく、「健康の保持」「心理的な安定」「人間関係の形成」「環境の把握」「身体の動き」「コミュニケーション」の6区分に分けられます。"},
+        {"quiz": "子どもの問題行動を抑えることを目的にするのではなく、望ましい行動を教えて増やすことで児童生徒のQOLを高めていこうとする支援の枠組みをなんというか", "answer": "ポジティブ行動支援", "incorrect option1": "ネガティブ行動支援", "incorrect option2": "QOL支援", "incorrect option3": "応用行動支援", "explanation": "生徒指導提要の理念とも連続しています。子どものできているところに目を向け、注意より承認の数を増やしてみることがポジティブ行動支援の第一歩です。"},
+        {"quiz": "社会生活や対人関係を円滑に営むために必要な技能を、意図的、計画的に身に付けていく指導法をなんというか。", "answer": "SST", "incorrect option1": "SAD", "incorrect option2": "ISS", "incorrect option3": "PBL", "explanation": "教示の他、モデリングやロールプレイもソーシャルスキルトレーニングに効果的な指導法です。"},
+        {"quiz": "子どもに合わせて後から配慮をするのではなく、最初から多様な学び方を前提に授業を設定する指導の枠組みをなんというか。", "answer": "学びのユニバーサルデザイン", "incorrect option1": "学びのノーマライゼーション", "incorrect option2": "学びのインフォームド・コンセント", "incorrect option3": "学びのバリアフリー", "explanation": "情報の提示方法や学び方、学びの表現の仕方に選択の幅を持たせることが重要です。"},
+        {"quiz": "校内の教職員と関係機関との連絡調整や保護者の連絡窓口となる役割を担う校務分掌をなんというか。", "answer": "特別支援教育コーディネーター", "incorrect option1": "特別支援教育コーデネェート", "incorrect option2": "校内委員", "incorrect option3": "スクールソーシャルワーカー", "explanation": "主な役割は「特別に教育的支援を要する子供の把握並びに個別の指導計画等の作成」「教育センター、特別支援学校や医療、福祉などの外部機関との連絡調整」「保護者の相談窓口」「担任への助言、支援、教育相談」「特別支援教育に関する校内研修の企画・運営」「校内委員会の設置」の6つです。"},
+        {"quiz": "2006年12月に国連総会で採択され、2014年1月に我が国も批准した、障害者の人権と基本的自由の享受を確保し、障害者固有の尊厳の尊重を促進することを目的とする条約はなにか。", "answer": "障害者権利条約", "incorrect option1": "子どもの権利条約", "incorrect option2": "合理的配慮を定める基本的国際条約", "incorrect option3": "主体的配慮", "explanation": "「私たちのことを、私たち抜きに決めないで」をスローガンに、障碍者に関する政策や制度の決定には障碍者当事者が主体的に関わり意見を反映させるべきという考えを表しています。"},
+        {"quiz": "障碍のある子どもが、他の子どもと平等に教育を受ける権利を享受・行使することを確保するために学校の設置者及び学校が行う必要かつ適当な変更や調整をなんというか。", "answer": "合理的配慮", "incorrect option1": "ノーマライゼーション", "incorrect option2": "インクルーシブ", "incorrect option3": "主体的配慮", "explanation": "合理的配慮の否定は、障害者権利条約において障碍者に対する差別行為と定められています。"},
+        {"quiz": "障碍のある子どもに対する支援を目的とした、国や自治体、学校の設置者が行う環境整備をなんというか", "answer": "基礎的環境整備", "incorrect option1": "基本的環境整備", "incorrect option2": "環境アセスメント", "incorrect option3": "合理的配慮", "explanation": "基礎的環境整備を介して特別支援教育の基盤を整えることは、学校全体で合理的配慮を提供する前提として重要です。"},
+        {"quiz": "障害のある者と障害のない者が共に学ぶ仕組みをなんというか。", "answer": "インクルーシブ教育システム", "incorrect option1": "アセスメンテッド教育システム", "incorrect option2": "共生社会を目指す教育", "incorrect option3": "バリアフリー教育", "explanation": "多様な学びの場を整備し、一人一人の教育的ニーズに最も的確に応える指導を提供することが重要です。"},
+        {"quiz": "身体的、精神的、社会的に良好な状態にあることを意味する概念をなんというか。", "answer": "ウェルビーイング", "incorrect option1": "ウェーイビイング", "incorrect option2": "インクルーシブ", "incorrect option3": "アタッチメント", "explanation": "令和の日本型学校教育の根幹に位置する概念です。"},
+        {"quiz": "「特別支援教育就学奨励費」の目的は何か。", "answer": "経済的負担の軽減", "incorrect option1": "障碍の克服", "incorrect option2": "通学支援", "incorrect option3": "医療費の助成", "explanation": "特別支援学校等に通う児童生徒の保護者の経済的負担を軽減し、教育の振興を図るための制度です。"},
+  　    {"quiz": "特別支援教育における「インクルーシブ教育システム」の構築において、最も重視される視点は何か。", "answer": "共生社会の形成", "incorrect option1": "個別の指導の充実", "incorrect option2": "学校のバリアフリー化", "incorrect option3": "障害の早期発見", "explanation": "障害のあるなしにかかわらず、共に学び、共に生きる社会を目指すことが根本的な理念です。"},
+    　  {"quiz": "「学校保健安全法」に基づき、障害のある児童生徒の健康診断において、より丁寧な観察や専門医の受診が必要と判断された場合の手続きを何というか。", "answer": "精密健康診断", "incorrect option1": "二次検診", "incorrect option2": "特別健康診断", "incorrect option3": "専門家による再検査", "explanation": "心身の状況をより詳細に把握し、必要な配慮を検討するために行われます。"},
+        {"quiz": "特別支援学校の高等部卒業後、児童生徒が社会において自立し、円滑な生活を送れるように、学校卒業後の生活環境や福祉・就労等の支援ニーズを見据えて作成される、中長期的な視点に立った支援計画を何というか。", "answer": "個別移行支援計画", "incorrect option1": "個別の教育支援計画", "incorrect option2": "個別の指導計画", "incorrect option3": "個別の進路計画", "explanation": "「個別の教育支援計画」をベースとしつつ、特に卒業後の移行期における具体的な支援内容や関係機関との連携を強化した計画です。卒業後の生活の質の向上を目的としています。"},
+    ];
+
+    let quiz = [], currentIdx = 0, score = 0;
+
+    document.getElementById('start-btn').addEventListener('click', startQuiz);
+    document.getElementById('next-btn').addEventListener('click', nextQuestion);
+    document.getElementById('reset-btn').addEventListener('click', backToTitle);
+
+    function startQuiz() {
+        quiz = [...fullData].sort(() => 0.5 - Math.random()).slice(0, 10);
+        currentIdx = 0; score = 0;
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function backToTitle() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('feedback-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('start-screen').classList.remove('hidden');
+    }
+
+    function showQuestion() {
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        document.getElementById('feedback-screen').classList.add('hidden');
+        const q = quiz[currentIdx];
+        document.getElementById('question-text').innerText = (currentIdx + 1) + ". " + q['quiz'];
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        [q['answer'], q['incorrect option1'], q['incorrect option2'], q['incorrect option3']].sort(() => 0.5 - Math.random()).forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.addEventListener('click', () => checkAnswer(opt, q));
+            container.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected, q) {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('feedback-screen').classList.remove('hidden');
+        
+        // 解説画面に問題文を表示
+        document.getElementById('fb-question-text').innerText = (currentIdx + 1) + ". " + q['quiz'];
+        
+        if (selected === q['answer']) score++;
+        document.getElementById('judge-text').innerText = (selected === q['answer']) ? "正解！" : "残念…正解は「" + q['answer'] + "」でした。";
+        document.getElementById('explanation-text').innerText = q['explanation'];
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < 10) showQuestion();
+        else showResult();
+    }
+
+    function showResult() {
+        document.getElementById('feedback-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('score-text').innerText = "正解数: " + score + " / 10";
+        let msg = score <= 5 ? "基礎から見直しましょう" : score <= 8 ? "間違えた問題を復習してみましょう" : score == 9 ? "惜しい！！もう一度解いてみましょう" : "すごい！このクイズは全37種類！何度も解いて教育法規の基礎をぜひ完璧に抑えてください！";
+        document.getElementById('message-text').innerText = msg;
+    }
+</script>
+</body>
+</html>
